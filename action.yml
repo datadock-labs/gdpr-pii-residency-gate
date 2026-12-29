@@ -1,0 +1,83 @@
+name: "GDPR / HIPAA / SOC 2 PII & EU Residency Gate"
+description: "Offline GDPR, HIPAA & SOC 2 PII/PHI leakage, EU residency & retention CI gate. Zero deps, zero egress, SARIF 2.1.0."
+author: "DataDock Labs"
+
+branding:
+  icon: lock
+  color: blue
+
+inputs:
+  path:
+    description: "Directory to scan relative to workspace root (or absolute path)."
+    required: false
+    default: "."
+  require-eu-residency:
+    description: "Escalate GDPR Chapter V non-EU cloud regions to error level ('true' or 'false')."
+    required: false
+    default: "false"
+  allowed-regions:
+    description: "Comma-separated cloud regions explicitly permitted by policy (overrides/extends EU/EEA list)."
+    required: false
+    default: ""
+  allow-example-fixtures:
+    description: "Allow RFC 2606 example domains (@example.com) and NANPA 555-01xx fixture phones ('true' or 'false')."
+    required: false
+    default: "true"
+  fail-on:
+    description: "Failure threshold: 'error', 'warning', or 'none'."
+    required: false
+    default: "error"
+  strict:
+    description: "Fail on warnings as well as errors ('true' or 'false')."
+    required: false
+    default: "false"
+  config:
+    description: "Optional path to a .datadock-policy.json configuration file."
+    required: false
+    default: ""
+  disable-rules:
+    description: "Comma-separated list of rule IDs to disable (e.g. 'PII-007,PII-009')."
+    required: false
+    default: ""
+  inventory-file:
+    description: "Optional output path for deterministic SHA-256 PII & EU Residency Compliance Inventory JSON."
+    required: false
+    default: ""
+  sarif-file:
+    description: "Optional output path for SARIF 2.1.0 report (e.g. 'results.sarif')."
+    required: false
+    default: ""
+  csv-file:
+    description: "Optional output path for RFC 4180 CSV findings report."
+    required: false
+    default: ""
+  json-file:
+    description: "Optional output path for deterministic SHA-256 JSON report envelope."
+    required: false
+    default: ""
+  write-summary:
+    description: "Write a Markdown summary table and SHA-256 digest to GITHUB_STEP_SUMMARY ('true' or 'false')."
+    required: false
+    default: "true"
+
+outputs:
+  status:
+    description: "Gate result status: 'pass' or 'fail'."
+  errors:
+    description: "Total count of error-level findings."
+  warnings:
+    description: "Total count of warning-level findings."
+  total:
+    description: "Total count of findings across all severities."
+  residency-violations:
+    description: "Total count of GDPR Chapter V non-EU cloud region findings (PII-005)."
+  pii-leaks:
+    description: "Total count of PII/PHI logging, query, fixture, and AI egress findings."
+  inventory-file:
+    description: "Path to the generated PII & EU Residency Compliance Inventory JSON file, if written."
+  sarif-file:
+    description: "Path to the generated SARIF 2.1.0 report file, if written."
+
+runs:
+  using: "node24"
+  main: "bin/action-entry.mjs"
